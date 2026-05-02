@@ -1,0 +1,17 @@
+{
+  "name": "@pullrate/raffle-cli",
+  "version": "0.0.1",
+  "private": false,
+  "type": "module",
+  "bin": {
+    "pullrate-raffle": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@pullrate/raffle-engine": "workspace:*"
+  }
+}
