@@ -1,0 +1,14 @@
+{
+  "name": "@pullrate/verifier-web",
+  "version": "0.0.1",
+  "private": false,
+  "type": "module",
+  "files": ["public"],
+  "scripts": {
+    "build": "echo 'verifier-web: static, no build step' && exit 0",
+    "typecheck": "tsc --noEmit --allowJs --checkJs --skipLibCheck --target ES2022 public/verifier.js"
+  },
+  "devDependencies": {
+    "@pullrate/raffle-engine": "workspace:*"
+  }
+}
