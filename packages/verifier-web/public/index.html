@@ -2,11 +2,87 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pullrate Verifier</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+      h1 { margin-bottom: 0.25rem; }
+      .lede { color: #555; margin-top: 0; }
+      label { display: block; margin-top: 1rem; font-weight: 600; }
+      input[type="text"], textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 0.95rem; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+      textarea { min-height: 8rem; }
+      button { margin-top: 1rem; padding: 0.6rem 1.2rem; font-size: 1rem; border: none; border-radius: 4px; background: #1a1a1a; color: white; cursor: pointer; }
+      button:hover { background: #333; }
+      .result { margin-top: 1.5rem; padding: 1rem; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; }
+      .verified { background: #e6f7ed; border: 1px solid #2da053; }
+      .failed { background: #fde8e8; border: 1px solid #d33; }
+    </style>
   </head>
   <body>
     <h1>Pullrate Verifier</h1>
-    <p>Verify a Pullrate raffle draw is fair. Filled in by Task 17.</p>
-    <script type="module" src="./verifier.js"></script>
+    <p class="lede">
+      Confirm a Pullrate drop's draw is fair. Paste the drop info, the entry list, and the
+      claimed result; this page re-derives the draw locally in your browser and tells you
+      whether the math checks out. No data leaves your device.
+    </p>
+
+    <label for="drop-json">Drop config (JSON with <code>dropId</code>, <code>secretSeedHex</code>, <code>commitHash</code>)</label>
+    <textarea id="drop-json" placeholder='{"dropId":"drop-1","secretSeedHex":"...","commitHash":"..."}'></textarea>
+
+    <label for="entries-json">Entries (JSON array of <code>{personhoodId, enteredAt}</code>)</label>
+    <textarea id="entries-json" placeholder='[{"personhoodId":"...","enteredAt":"..."}, ...]'></textarea>
+
+    <label for="result-json">Claimed result (JSON with <code>winners</code> and <code>waitlist</code>)</label>
+    <textarea id="result-json" placeholder='{"winners":[...],"waitlist":[...]}'></textarea>
+
+    <button id="verify-btn">Verify draw</button>
+    <div id="output" class="result" style="display:none"></div>
+
+    <script type="module">
+      import { runDrawJs } from './verifier.js';
+
+      const out = document.getElementById('output');
+      const show = (cls, text) => {
+        out.style.display = 'block';
+        out.className = `result ${cls}`;
+        out.textContent = text;
+      };
+
+      document.getElementById('verify-btn').addEventListener('click', async () => {
+        try {
+          const drop = JSON.parse(document.getElementById('drop-json').value);
+          const entries = JSON.parse(document.getElementById('entries-json').value);
+          const claimed = JSON.parse(document.getElementById('result-json').value);
+
+          const recomputed = await runDrawJs({
+            dropId: drop.dropId,
+            secretSeedHex: drop.secretSeedHex,
+            entries,
+            numWinners: claimed.winners.length,
+            numWaitlist: claimed.waitlist.length,
+          });
+
+          const issues = [];
+          if (recomputed.commitHash !== drop.commitHash) issues.push('commitHash (drop)');
+          if (recomputed.commitHash !== claimed.commitHash) issues.push('commitHash (result)');
+          if (recomputed.sortedEntryListHash !== claimed.sortedEntryListHash) issues.push('sortedEntryListHash');
+          if (recomputed.prngSeedHex !== claimed.prngSeedHex) issues.push('prngSeedHex');
+          for (let i = 0; i < recomputed.winners.length; i++) {
+            if (recomputed.winners[i].personhoodId !== claimed.winners[i].personhoodId) issues.push(`winners[${i}]`);
+          }
+          for (let i = 0; i < recomputed.waitlist.length; i++) {
+            if (recomputed.waitlist[i].personhoodId !== claimed.waitlist[i].personhoodId) issues.push(`waitlist[${i}]`);
+          }
+
+          if (issues.length === 0) {
+            show('verified', `VERIFIED ✓\nDrop: ${drop.dropId}\nWinners: ${claimed.winners.length}\nWaitlist: ${claimed.waitlist.length}\nCommit: ${recomputed.commitHash}`);
+          } else {
+            show('failed', `VERIFICATION FAILED ✗\nMismatched fields:\n  - ${issues.join('\n  - ')}`);
+          }
+        } catch (err) {
+          show('failed', `ERROR: ${err && err.message ? err.message : String(err)}`);
+        }
+      });
+    </script>
   </body>
 </html>
