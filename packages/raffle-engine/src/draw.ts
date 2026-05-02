@@ -19,9 +19,7 @@ export function runDraw(input: DrawInput): DrawResult {
   if (numWinners < 0) throw new RaffleError(`numWinners must be >= 0, got ${numWinners}`);
   if (numWaitlist < 0) throw new RaffleError(`numWaitlist must be >= 0, got ${numWaitlist}`);
   if (numWinners > entries.length) {
-    throw new RaffleError(
-      `numWinners (${numWinners}) exceeds entry count (${entries.length})`,
-    );
+    throw new RaffleError(`numWinners (${numWinners}) exceeds entry count (${entries.length})`);
   }
   if (numWinners + numWaitlist > entries.length) {
     throw new RaffleError(

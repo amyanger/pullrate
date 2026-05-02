@@ -48,5 +48,7 @@ export function runVerify(args: VerifyArgs): void {
     console.error(`VERIFY FAILED: mismatched fields: ${mismatch.join(', ')}`);
     process.exit(2);
   }
-  console.log(`VERIFIED: drop=${drop.dropId} winners=${claimed.winners.length} waitlist=${claimed.waitlist.length}`);
+  console.log(
+    `VERIFIED: drop=${drop.dropId} winners=${claimed.winners.length} waitlist=${claimed.waitlist.length}`,
+  );
 }

@@ -9,8 +9,7 @@ import { dirname } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CLI = join(__dirname, '..', 'dist', 'index.js');
 
-const run = (args: string[]): string =>
-  execFileSync('node', [CLI, ...args], { encoding: 'utf8' });
+const run = (args: string[]): string => execFileSync('node', [CLI, ...args], { encoding: 'utf8' });
 
 beforeAll(() => {
   execFileSync('pnpm', ['-r', 'build'], {
